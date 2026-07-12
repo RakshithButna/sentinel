@@ -1,0 +1,104 @@
+# ─── Sentinel — Render Blueprint (deploy the whole stack on Render) ───────
+#
+# How to use:
+#   1. Push this repo to GitHub (done).
+#   2. In Render: New -> Blueprint -> connect the Sentinel repo -> Apply.
+#   3. Render creates: a Postgres DB, a Redis (Key Value), the API, the Celery
+#      worker, and the Next.js frontend — all wired together automatically.
+#   4. After the first deploy, set the two secret values (GITHUB_TOKEN,
+#      GROQ_API_KEY) in the dashboard, and set the frontend's NEXT_PUBLIC_API_URL
+#      to the API's public URL, then redeploy the frontend.
+#
+# Notes:
+#   - The embedding model needs memory; keep the API + worker on a plan with
+#     at least ~1 GB RAM (Starter or higher), not the smallest free instance.
+#   - Postgres on Render supports pgvector; the app enables the extension on
+#     startup automatically.
+
+databases:
+  - name: sentinel-db
+    databaseName: sentinel
+    user: sentinel
+    postgresMajorVersion: "16"
+    plan: basic-256mb        # bump to a larger plan for real workloads
+
+services:
+  # Redis / Key Value — Celery broker + result backend
+  - type: keyvalue
+    name: sentinel-redis
+    plan: starter
+    ipAllowList: []          # only reachable from your Render services
+
+  # FastAPI backend
+  - type: web
+    name: sentinel-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    plan: starter            # >= 1 GB RAM recommended (embedding model)
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sentinel-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: sentinel-redis, property: connectionString }
+      - key: CELERY_BROKER_URL
+        fromService: { type: keyvalue, name: sentinel-redis, property: connectionString }
+      - key: CELERY_RESULT_BACKEND
+        fromService: { type: keyvalue, name: sentinel-redis, property: connectionString }
+      - key: AI_PROVIDER
+        value: groq
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: SEED_ON_START
+        value: "false"       # flip to "true" for one boot to seed famous repos
+      - key: GITHUB_TOKEN
+        sync: false          # set in dashboard (scopeless classic token)
+      - key: GROQ_API_KEY
+        sync: false          # set in dashboard
+
+  # Celery worker (repository analysis)
+  - type: worker
+    name: sentinel-worker
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerCommand: celery -A app.worker.celery_app worker --loglevel=info
+    plan: starter
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase:
+          name: sentinel-db
+          property: connectionString
+      - key: REDIS_URL
+        fromService: { type: keyvalue, name: sentinel-redis, property: connectionString }
+      - key: CELERY_BROKER_URL
+        fromService: { type: keyvalue, name: sentinel-redis, property: connectionString }
+      - key: CELERY_RESULT_BACKEND
+        fromService: { type: keyvalue, name: sentinel-redis, property: connectionString }
+      - key: AI_PROVIDER
+        value: groq
+      - key: GROQ_MODEL
+        value: llama-3.3-70b-versatile
+      - key: GITHUB_TOKEN
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+
+  # Next.js frontend
+  - type: web
+    name: sentinel-frontend
+    runtime: docker
+    rootDir: frontend
+    dockerfilePath: ./Dockerfile
+    plan: starter
+    autoDeploy: true
+    envVars:
+      # After the API is live, set this to https://sentinel-api-XXXX.onrender.com
+      # (NEXT_PUBLIC_ vars are baked at build time, so redeploy after setting it).
+      - key: NEXT_PUBLIC_API_URL
+        sync: false

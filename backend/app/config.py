@@ -3,6 +3,7 @@ from __future__ import annotations
 
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -37,6 +38,18 @@ class Settings(BaseSettings):
     # Seeding
     seed_repos: str = "tiangolo/fastapi,vercel/next.js,pallets/flask"
     seed_on_start: bool = True
+
+    @field_validator("database_url")
+    @classmethod
+    def _normalize_db_url(cls, v: str) -> str:
+        """Accept the plain URLs that hosts like Render/Heroku hand out
+        (postgres:// or postgresql://) and force the psycopg 3 driver SQLAlchemy
+        needs. Makes managed-database deployment work with zero manual editing."""
+        if v.startswith("postgres://"):
+            return "postgresql+psycopg://" + v[len("postgres://"):]
+        if v.startswith("postgresql://") and "+psycopg" not in v:
+            return "postgresql+psycopg://" + v[len("postgresql://"):]
+        return v
 
     @property
     def seed_repo_list(self) -> list[str]:
