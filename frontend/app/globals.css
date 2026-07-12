@@ -1,0 +1,122 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --grid-line: rgba(14, 14, 12, 0.045);
+}
+
+* {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+html,
+body {
+  background: #f8f6f2;
+  color: #0e0e0c;
+}
+
+body {
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+
+/* Subtle paper grid used behind hero + panels */
+.bg-grid {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+.bg-radial {
+  background:
+    radial-gradient(1200px 500px at 50% -10%, rgba(255, 106, 43, 0.10), transparent 60%),
+    radial-gradient(900px 600px at 85% 20%, rgba(255, 106, 43, 0.05), transparent 55%);
+}
+
+/* Display type: tight, big, confident */
+.display {
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: -0.045em;
+  line-height: 0.94;
+  font-weight: 700;
+}
+
+.pill {
+  border-radius: 9999px;
+}
+
+.hairline {
+  border: 1px solid #e4e0d8;
+}
+
+/* Focus visibility for keyboard users */
+:focus-visible {
+  outline: 2px solid #ff6a2b;
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+::selection {
+  background: #ff6a2b;
+  color: #fff;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #dcd7cd;
+  border-radius: 9999px;
+  border: 2px solid #f8f6f2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
+
+/* React Flow overrides to match the paper aesthetic */
+.react-flow__attribution {
+  display: none;
+}
+.react-flow__edge-path {
+  stroke: #cfc9bd;
+}
+
+/* Knowledge Graph 2.0 — entrance + risk pulse */
+@keyframes sentinelNodeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes sentinelPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(255, 106, 43, 0);
+  }
+  50% {
+    box-shadow: 0 0 0 7px rgba(255, 106, 43, 0.18);
+  }
+}
+.rf-node-in {
+  animation: sentinelNodeIn 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+.rf-node-pulse {
+  animation: sentinelPulse 2.4s ease-in-out infinite;
+  border-radius: 14px;
+}
+.rf-node-dim {
+  opacity: 0.15;
+  transition: opacity 0.3s ease;
+}

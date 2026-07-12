@@ -1,0 +1,22 @@
+# env
+.env
+.env.local
+
+# python
+__pycache__/
+*.pyc
+.venv/
+backend/.pytest_cache/
+
+# node / next
+node_modules/
+frontend/.next/
+frontend/out/
+*.log
+
+# os
+.DS_Store
+Thumbs.db
+
+
+THINGS.txt
