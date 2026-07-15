@@ -9,7 +9,7 @@ ENV PYTHONUNBUFFERED=1 \
 WORKDIR /app
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    git curl build-essential && rm -rf /var/lib/apt/lists/*
+    git curl build-essential redis-server && rm -rf /var/lib/apt/lists/*
 
 COPY requirements.txt .
 # Install the CPU-only PyTorch build first so sentence-transformers doesn't pull
@@ -22,8 +22,10 @@ RUN python -c "from sentence_transformers import SentenceTransformer; \
     SentenceTransformer('all-MiniLM-L6-v2')"
 
 COPY . .
+RUN chmod +x start.sh
 
-EXPOSE 8000
+# Hugging Face Spaces expects the app on 7860; PORT env overrides it elsewhere.
+EXPOSE 7860
 
-# Shell form so ${PORT} (set by Render) expands; falls back to 8000 locally.
-CMD uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}
+# start.sh runs the Celery worker + the API together in this one container.
+CMD ["./start.sh"]
