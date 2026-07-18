@@ -28,7 +28,7 @@ Instead of just listing vulnerabilities, Sentinel explains:
 | | |
 |---|---|
 | 🌐 **Live app** | _coming soon_ <!-- https://your-demo-url --> |
-| 📹 **2-minute walkthrough** | _coming soon_ <!-- https://youtu.be/... --> |
+| 📹 **walkthrough** | https://drive.google.com/file/d/1F7rbAC_8q1UHo7Xie7JUMlfi3ndBF6ip/view?usp=drive_link <!-- https://youtu.be/... --> |
 | 📄 **Architecture** | [see below](#architecture) |
 | 💻 **Source** | _this repository_ <!-- https://github.com/you/sentinel --> |
 
